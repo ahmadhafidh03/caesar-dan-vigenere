@@ -1,0 +1,222 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Enkripsi Caesar & Vigenère</title>
+    <style>
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background-color: #f4f4f9;
+            color: #333;
+            line-height: 1.6;
+            margin: 0;
+            padding: 20px;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+        }
+        .container {
+            background: #fff;
+            padding: 25px;
+            border-radius: 10px;
+            box-shadow: 0 4px 15px rgba(0, 0, 0, 0.1);
+            margin-bottom: 30px;
+            width: 100%;
+            max-width: 600px;
+        }
+        h1, h2 {
+            color: #445566;
+            text-align: center;
+            margin-bottom: 20px;
+        }
+        .form-group {
+            margin-bottom: 15px;
+        }
+        label {
+            display: block;
+            margin-bottom: 5px;
+            font-weight: bold;
+        }
+        input[type="text"], input[type="number"], textarea {
+            width: calc(100% - 20px);
+            padding: 10px;
+            border: 1px solid #ddd;
+            border-radius: 5px;
+            font-size: 16px;
+        }
+        textarea {
+            resize: vertical;
+            height: 100px;
+        }
+        .button-group {
+            display: flex;
+            gap: 10px;
+            margin-top: 15px;
+        }
+        button {
+            flex: 1;
+            padding: 12px;
+            border: none;
+            border-radius: 5px;
+            cursor: pointer;
+            font-size: 16px;
+            font-weight: bold;
+            transition: background-color 0.3s ease;
+        }
+        .encrypt-btn {
+            background-color: #28a745;
+            color: white;
+        }
+        .encrypt-btn:hover {
+            background-color: #218838;
+        }
+        .decrypt-btn {
+            background-color: #dc3545;
+            color: white;
+        }
+        .decrypt-btn:hover {
+            background-color: #c82333;
+        }
+        .result {
+            margin-top: 20px;
+            padding: 15px;
+            background-color: #e9ecef;
+            border: 1px solid #ced4da;
+            border-radius: 5px;
+            word-wrap: break-word;
+        }
+        .result h3 {
+            margin-top: 0;
+        }
+    </style>
+</head>
+<body>
+
+    <h1>Kriptografi Klasik: Caesar & Vigenère Cipher</h1>
+
+    <div class="container">
+        <h2>A. Caesar Cipher</h2>
+        <div class="form-group">
+            <label for="caesar-text">Plaintext / Ciphertext:</label>
+            <textarea id="caesar-text" placeholder="Masukkan teks di sini..."></textarea>
+        </div>
+        <div class="form-group">
+            <label for="caesar-key">Kunci (Pergeseran):</label>
+            <input type="number" id="caesar-key" value="3" min="1" max="25">
+        </div>
+        <div class="button-group">
+            <button class="encrypt-btn" onclick="caesarCipher('encrypt')">Enkripsi</button>
+            <button class="decrypt-btn" onclick="caesarCipher('decrypt')">Dekripsi</button>
+        </div>
+        <div class="result" id="caesar-result-container" style="display:none;">
+            <h3>Hasil:</h3>
+            <p id="caesar-result"></p>
+        </div>
+    </div>
+
+    <div class="container">
+        <h2>B. Vigenère Cipher</h2>
+        <div class="form-group">
+            <label for="vigenere-text">Plaintext / Ciphertext:</label>
+            <textarea id="vigenere-text" placeholder="Masukkan teks di sini..."></textarea>
+        </div>
+        <div class="form-group">
+            <label for="vigenere-key">Kata Kunci:</label>
+            <input type="text" id="vigenere-key" placeholder="Contoh: RELATIONS">
+        </div>
+        <div class="button-group">
+            <button class="encrypt-btn" onclick="vigenereCipher('encrypt')">Enkripsi</button>
+            <button class="decrypt-btn" onclick="vigenereCipher('decrypt')">Dekripsi</button>
+        </div>
+        <div class="result" id="vigenere-result-container" style="display:none;">
+            <h3>Hasil:</h3>
+            <p id="vigenere-result"></p>
+        </div>
+    </div>
+
+    <script>
+        // ================== Caesar Cipher Logic ==================
+        function caesarCipher(mode) {
+            const text = document.getElementById('caesar-text').value;
+            const key = parseInt(document.getElementById('caesar-key').value);
+            const resultContainer = document.getElementById('caesar-result-container');
+            const resultElement = document.getElementById('caesar-result');
+
+            if (!text) {
+                alert("Silakan masukkan teks terlebih dahulu!");
+                return;
+            }
+
+            let result = '';
+            for (let i = 0; i < text.length; i++) {
+                let char = text[i];
+                if (char.match(/[a-z]/i)) {
+                    const code = text.charCodeAt(i);
+                    // Cek huruf besar (65-90) atau huruf kecil (97-122)
+                    if ((code >= 65) && (code <= 90)) { // Uppercase
+                        if (mode === 'encrypt') {
+                            char = String.fromCharCode(((code - 65 + key) % 26) + 65);
+                        } else { // decrypt
+                            char = String.fromCharCode(((code - 65 - key + 26) % 26) + 65);
+                        }
+                    } else if ((code >= 97) && (code <= 122)) { // Lowercase
+                        if (mode === 'encrypt') {
+                            char = String.fromCharCode(((code - 97 + key) % 26) + 97);
+                        } else { // decrypt
+                            char = String.fromCharCode(((code - 97 - key + 26) % 26) + 97);
+                        }
+                    }
+                }
+                result += char;
+            }
+
+            resultElement.textContent = result;
+            resultContainer.style.display = 'block';
+        }
+
+        // ================== Vigenère Cipher Logic ==================
+        function vigenereCipher(mode) {
+            const text = document.getElementById('vigenere-text').value.toUpperCase();
+            let key = document.getElementById('vigenere-key').value.toUpperCase().replace(/[^A-Z]/g, '');
+            const resultContainer = document.getElementById('vigenere-result-container');
+            const resultElement = document.getElementById('vigenere-result');
+
+            if (!text || !key) {
+                alert("Teks dan Kata Kunci tidak boleh kosong!");
+                return;
+            }
+
+            let result = '';
+            let keyIndex = 0;
+
+            for (let i = 0; i < text.length; i++) {
+                const charCode = text.charCodeAt(i);
+                
+                // Hanya proses huruf A-Z
+                if (charCode >= 65 && charCode <= 90) {
+                    const keyCode = key.charCodeAt(keyIndex % key.length) - 65;
+                    let processedCharCode;
+
+                    if (mode === 'encrypt') {
+                        // Rumus Enkripsi: Ci = (Pi + Ki) mod 26
+                        processedCharCode = ((charCode - 65 + keyCode) % 26) + 65;
+                    } else { // decrypt
+                        // Rumus Dekripsi: Pi = (Ci - Ki + 26) mod 26
+                        processedCharCode = ((charCode - 65 - keyCode + 26) % 26) + 65;
+                    }
+                    result += String.fromCharCode(processedCharCode);
+                    keyIndex++;
+                } else {
+                    // Jika bukan huruf, langsung tambahkan ke hasil
+                    result += text[i];
+                }
+            }
+            
+            resultElement.textContent = result;
+            resultContainer.style.display = 'block';
+        }
+    </script>
+
+</body>
+</html>
